@@ -20,16 +20,49 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-// NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
+// MonitorTargetType은 감사할 K8S 리소스 대상을 정의합니다.
+type MonitorTargetType string
+
+const (
+	TargetPod        MonitorTargetType = "Pod"
+	TargetService    MonitorTargetType = "Service"
+	TargetDaemonSet  MonitorTargetType = "DaemonSet"
+	TargetDeployment MonitorTargetType = "Deployment"
+	TargetKubelet    MonitorTargetType = "Kubelet"
+)
+
+// MonitorActionType은 K8S 리소스 대상에 대해 감사할 수 있는 방법을 정의합니다.
+type MonitorActionType string
+
+const (
+	ActionHTTPHealthCheck    MonitorActionType = "HttpHealthCheck"
+	ActionPodStatusCheck     MonitorActionType = "PodStatusCheck"
+	ActionKubeletSystemCheck MonitorActionType = "KubeletSystemCheck"
+)
+
+// ResponseActionType은 문제 발생 시 처리할 행동입니다.
+type ResponseActionType string
+
+const (
+	ResponseSlackNotify ResponseActionType = "SlackNotify"
+)
 
 // MonitorSpec defines the desired state of Monitor.
 type MonitorSpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
+	// +kubebuilder:validation:Required
+	Name string `json:"name"`
 
-	// Foo is an example field of Monitor. Edit monitor_types.go to remove/update
-	Foo string `json:"foo,omitempty"`
+	Namespace     string `json:"namespace,omitempty"`
+	LabelSelector string `json:"labelSelector,omitempty"`
+
+	// +kubebuilder:validation:Required
+	TargetType MonitorTargetType `json:"targetType"`
+
+	// +kubebuilder:validation:Required
+	Action MonitorActionType `json:"action"`
+
+	// +kubebuilder:validation:Required
+	ResponseAction ResponseActionType `json:"responseAction"`
 }
 
 // MonitorStatus defines the observed state of Monitor.
